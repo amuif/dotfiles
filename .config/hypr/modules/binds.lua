@@ -13,7 +13,7 @@ bind("B",         exec(a.browser))
 bind("T",         exec("Telegram"))
 
 ---- Caelestia shell
-bind("L",         shell("launcher"))                        -- app launcher
+bind("Space",     shell("launcher"))                        -- app launcher
 bind("R",         exec("rofi -show drun"))                  -- rofi launcher
 bind("SHIFT + R", exec("rofi -show run"))
 bind("TAB",       exec("rofi -show window"))
@@ -27,9 +27,8 @@ bind("A",         shell("showall"))
 bind("M",         shell("barExpand"))                       -- show bar + extra icons
 bind("Z",         shell("toggleBar"))                       -- hide/show the bar
 bind("Escape",    shell("session"))                         -- power menu
-bind("Space",     shell("lock"))                            -- lock screen
+bind("period",    shell("lock"))                            -- lock screen
 bind("SHIFT + V", shell("clipboard"))                     -- clipboard history (shell popup)
-bind("period",    exec("caelestia emoji -p"))               -- emoji picker
 bind("SHIFT + W", exec("caelestia wallpaper -r"))           -- random wallpaper (re-themes everything)
 bind("SHIFT + C", exec("hyprpicker -a"))                    -- colour picker -> clipboard
 bind("CTRL + SHIFT + R", exec("caelestia shell -r"))        -- restart shell
@@ -65,7 +64,7 @@ for key, dir in pairs(dirs) do
     bind(key,              hl.dsp.focus({ direction = dir }))
     bind("SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
 end
--- L is launcher, so SHIFT+L moves right but focus-right is arrow only
+-- SHIFT+L moves right but focus-right is arrow only
 bind("SHIFT + L", hl.dsp.window.move({ direction = "right" }))
 
 local step = 40
