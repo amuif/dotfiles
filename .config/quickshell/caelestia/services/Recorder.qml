@@ -18,7 +18,7 @@ Singleton {
 
     function start(extraArgs = []): void {
         needsStart = true;
-        startArgs = extraArgs;
+        startArgs = [...extraArgs, "-s"]; // always record audio; a repeated -s is harmless
         checkProc.running = true;
     }
 
@@ -50,15 +50,16 @@ Singleton {
         onExited: code => { // qmllint disable signal-handler-parameters
             const running = code === 0;
 
+            // Detach output: gpu-screen-recorder inherits these pipes and dies of SIGPIPE once Quickshell closes them
             if (running && root.needsStop) {
-                commandProc.exec(["caelestia", "record"]);
+                commandProc.exec(["sh", "-c", "exec caelestia record \"$@\" >/dev/null 2>&1", "sh"]);
                 props.running = false;
                 props.paused = false;
             } else if (running && root.needsPause) {
-                commandProc.exec(["caelestia", "record", "-p"]);
+                commandProc.exec(["sh", "-c", "exec caelestia record \"$@\" >/dev/null 2>&1", "sh", "-p"]);
                 props.paused = !props.paused;
             } else if (!running && root.needsStart) {
-                commandProc.exec(["caelestia", "record", ...root.startArgs]);
+                commandProc.exec(["sh", "-c", "exec caelestia record \"$@\" >/dev/null 2>&1", "sh", ...root.startArgs]);
                 props.running = true;
                 props.paused = false;
                 props.elapsed = 0;
