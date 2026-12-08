@@ -42,7 +42,7 @@ hl.bind("Print",           shell("screenshotFreeze"))       -- region, edit
 hl.bind("SHIFT + Print",   shell("screenshotFreezeClip"))   -- region, clipboard only
 bind("SHIFT + S",          shell("screenshotFreezeClip"))
 hl.bind("CTRL + Print",    exec("caelestia screenshot"))    -- full screen
-bind("ALT + R",            exec("caelestia record -rs"))    -- record region with sound (toggle)
+bind("ALT + R",            exec("caelestia record -s -r"))  -- record region with sound (toggle)
 
 ---- Windows
 bind("C",         hl.dsp.window.close())
