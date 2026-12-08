@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Self-contained fullscreen screen recorder (video + desktop audio) used by the bar button.
+// Self-contained fullscreen screen recorder used by the bar button (desktop audio optional).
 // Owns its gpu-screen-recorder process; stop = SIGINT, which makes it finalise the file.
-// IPC: qs -c caelestia ipc call screenRecorder toggle|start|stop
+// IPC: qs -c caelestia ipc call screenRecorder toggle|start|stop|setAudio <true|false>
 Singleton {
     id: root
 
@@ -14,6 +14,12 @@ Singleton {
     property string outFile
     property real startedAt: 0
     property int elapsed: 0
+    // Persisted choice from the bar dropdown
+    property alias withAudio: settings.withAudio
+
+    function setAudio(on: bool): void {
+        settings.withAudio = on;
+    }
 
     function start(): void {
         if (recording)
@@ -25,12 +31,13 @@ Singleton {
         const fps = Math.round(Hypr.focusedMonitor?.lastIpcObject?.refreshRate ?? 60) || 60;
 
         // Output to /dev/null: gpu-screen-recorder dies of SIGPIPE if it writes to pipes Quickshell has closed
-        proc.command = ["sh", "-c", 'mkdir -p "$1" && exec gpu-screen-recorder -w "$2" -f "$3" -a default_output -o "$4" >/dev/null 2>&1', "sh", dir, mon, String(fps), outFile];
+        const audio = withAudio ? "-a default_output" : "";
+        proc.command = ["sh", "-c", `mkdir -p "$1" && exec gpu-screen-recorder -w "$2" -f "$3" ${audio} -o "$4" >/dev/null 2>&1`, "sh", dir, mon, String(fps), outFile];
         startedAt = Date.now();
         elapsed = 0;
         proc.running = true;
         console.info("ScreenRecorder: started", proc.command.join(" "));
-        Quickshell.execDetached(["notify-send", "-a", "Screen recorder", "-i", "media-record", "Recording", "Screen recording started"]);
+        Quickshell.execDetached(["notify-send", "-a", "Screen recorder", "-i", "media-record", "Recording", withAudio ? "Screen recording started (with audio)" : "Screen recording started (no audio)"]);
     }
 
     function stop(): void {
@@ -60,6 +67,21 @@ Singleton {
         }
     }
 
+    FileView {
+        path: `${Quickshell.env("HOME")}/.local/state/caelestia/screenrecorder.json`
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: err => { // qmllint disable signal-handler-parameters
+            if (err === FileViewError.FileNotFound)
+                writeAdapter();
+        }
+
+        JsonAdapter {
+            id: settings
+
+            property bool withAudio: true
+        }
+    }
+
     Timer {
         interval: 1000
         repeat: true
@@ -78,6 +100,9 @@ Singleton {
         }
         function stop(): void {
             root.stop();
+        }
+        function setAudio(on: bool): void {
+            root.setAudio(on);
         }
         function isRecording(): bool {
             return root.recording;

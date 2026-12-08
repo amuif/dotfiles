@@ -130,6 +130,13 @@ Item {
         }
 
         Popout {
+            name: "recorder"
+            sourceComponent: RecorderPopout {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "worldclock"
             sourceComponent: WorldClockPopout {
                 popouts: root.popouts
