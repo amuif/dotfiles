@@ -219,6 +219,14 @@ RowLayout {
                 }
             }
             DelegateChoice {
+                roleValue: "recorder"
+                delegate: EntryWrapper {
+                    RecordButton {
+                        objectName: "taskbarRecorder"
+                    }
+                }
+            }
+            DelegateChoice {
                 roleValue: "dnd"
                 delegate: EntryWrapper {
                     DndButton {

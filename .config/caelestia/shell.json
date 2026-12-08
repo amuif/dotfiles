@@ -28,6 +28,10 @@
         "enabled": true
       },
       {
+        "id": "recorder",
+        "enabled": true
+      },
+      {
         "id": "tray",
         "enabled": true
       },
@@ -113,6 +117,11 @@
       "showGpu": false,
       "showStorage": false,
       "showBattery": false
+    }
+  },
+  "utilities": {
+    "cards": {
+      "recorder": false
     }
   }
 }
